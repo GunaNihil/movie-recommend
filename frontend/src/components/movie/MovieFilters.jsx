@@ -17,14 +17,49 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
 
   // Load available genres and languages
   useEffect(() => {
+    // Define fallback genres
+    const fallbackGenres = [
+      { id: 28, name: 'Action' },
+      { id: 12, name: 'Adventure' },
+      { id: 16, name: 'Animation' },
+      { id: 35, name: 'Comedy' },
+      { id: 80, name: 'Crime' },
+      { id: 99, name: 'Documentary' },
+      { id: 18, name: 'Drama' },
+      { id: 10751, name: 'Family' },
+      { id: 14, name: 'Fantasy' },
+      { id: 36, name: 'History' },
+      { id: 27, name: 'Horror' },
+      { id: 10402, name: 'Music' },
+      { id: 9648, name: 'Mystery' },
+      { id: 10749, name: 'Romance' },
+      { id: 878, name: 'Science Fiction' },
+      { id: 10770, name: 'TV Movie' },
+      { id: 53, name: 'Thriller' },
+      { id: 10752, name: 'War' },
+      { id: 37, name: 'Western' }
+    ]
+
+    // Set fallback genres immediately
+    console.log('Setting fallback genres immediately')
+    setGenres(fallbackGenres)
+
     const loadGenres = async () => {
       try {
+        console.log('Attempting to load genres from API...')
         const genreData = await movieService.getGenres()
-        setGenres(genreData || [])
+        console.log('Genres loaded from API:', genreData)
+        if (genreData && genreData.length > 0) {
+          setGenres(genreData)
+        }
       } catch (error) {
-        console.error('Error loading genres:', error)
+        console.error('Error loading genres from API:', error)
+        console.log('Keeping fallback genres')
       }
     }
+
+    // Try to load from API after setting fallback
+    loadGenres()
 
     const loadLanguages = async () => {
       // Common languages for movies
@@ -40,7 +75,73 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
         { code: 'ko', name: 'Korean' },
         { code: 'zh', name: 'Chinese' },
         { code: 'hi', name: 'Hindi' },
-        { code: 'ar', name: 'Arabic' }
+        { code: 'ar', name: 'Arabic' },
+        { code: 'nl', name: 'Dutch' },
+        { code: 'sv', name: 'Swedish' },
+        { code: 'no', name: 'Norwegian' },
+        { code: 'da', name: 'Danish' },
+        { code: 'fi', name: 'Finnish' },
+        { code: 'pl', name: 'Polish' },
+        { code: 'tr', name: 'Turkish' },
+        { code: 'th', name: 'Thai' },
+        { code: 'vi', name: 'Vietnamese' },
+        { code: 'id', name: 'Indonesian' },
+        { code: 'ms', name: 'Malay' },
+        { code: 'tl', name: 'Filipino' },
+        { code: 'he', name: 'Hebrew' },
+        { code: 'fa', name: 'Persian' },
+        { code: 'ur', name: 'Urdu' },
+        { code: 'bn', name: 'Bengali' },
+        { code: 'ta', name: 'Tamil' },
+        { code: 'te', name: 'Telugu' },
+        { code: 'ml', name: 'Malayalam' },
+        { code: 'kn', name: 'Kannada' },
+        { code: 'gu', name: 'Gujarati' },
+        { code: 'pa', name: 'Punjabi' },
+        { code: 'or', name: 'Odia' },
+        { code: 'as', name: 'Assamese' },
+        { code: 'ne', name: 'Nepali' },
+        { code: 'si', name: 'Sinhala' },
+        { code: 'my', name: 'Burmese' },
+        { code: 'km', name: 'Khmer' },
+        { code: 'lo', name: 'Lao' },
+        { code: 'ka', name: 'Georgian' },
+        { code: 'hy', name: 'Armenian' },
+        { code: 'az', name: 'Azerbaijani' },
+        { code: 'kk', name: 'Kazakh' },
+        { code: 'ky', name: 'Kyrgyz' },
+        { code: 'uz', name: 'Uzbek' },
+        { code: 'tg', name: 'Tajik' },
+        { code: 'mn', name: 'Mongolian' },
+        { code: 'bo', name: 'Tibetan' },
+        { code: 'dz', name: 'Dzongkha' },
+        { code: 'ug', name: 'Uyghur' },
+        { code: 'iu', name: 'Inuktitut' },
+        { code: 'kl', name: 'Kalaallisut' },
+        { code: 'fo', name: 'Faroese' },
+        { code: 'is', name: 'Icelandic' },
+        { code: 'ga', name: 'Irish' },
+        { code: 'cy', name: 'Welsh' },
+        { code: 'gd', name: 'Scottish Gaelic' },
+        { code: 'mt', name: 'Maltese' },
+        { code: 'eu', name: 'Basque' },
+        { code: 'ca', name: 'Catalan' },
+        { code: 'gl', name: 'Galician' },
+        { code: 'af', name: 'Afrikaans' },
+        { code: 'sw', name: 'Swahili' },
+        { code: 'am', name: 'Amharic' },
+        { code: 'ha', name: 'Hausa' },
+        { code: 'ig', name: 'Igbo' },
+        { code: 'yo', name: 'Yoruba' },
+        { code: 'zu', name: 'Zulu' },
+        { code: 'xh', name: 'Xhosa' },
+        { code: 'st', name: 'Sotho' },
+        { code: 'tn', name: 'Tswana' },
+        { code: 'ss', name: 'Swati' },
+        { code: 've', name: 'Venda' },
+        { code: 'ts', name: 'Tsonga' },
+        { code: 'nr', name: 'Ndebele' },
+        { code: 'nso', name: 'Northern Sotho' }
       ]
       setLanguages(commonLanguages)
     }
@@ -51,6 +152,7 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
 
   const handleFilterChange = (key, value) => {
     const newFilters = { ...filters, [key]: value }
+    console.log('Filter changed:', key, '=', value, 'New filters:', newFilters)
     setFilters(newFilters)
     onFiltersChange(newFilters)
   }

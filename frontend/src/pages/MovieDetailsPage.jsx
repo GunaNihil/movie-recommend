@@ -402,8 +402,8 @@ const MovieDetailsPage = () => {
 
         // Fetch similar movies
         try {
-          const similar = await movieService.getSimilarMovies(id, 4)
-          setSimilarMovies(similar.movies || [])
+        const similar = await movieService.getSimilarMovies(id, 4)
+        setSimilarMovies(similar.movies || [])
         } catch (similarError) {
           console.error('Error fetching similar movies:', similarError)
           setSimilarMovies([])
@@ -417,7 +417,7 @@ const MovieDetailsPage = () => {
     }
 
     if (id) {
-      fetchMovie()
+    fetchMovie()
     }
   }, [id])
 
@@ -485,13 +485,13 @@ const MovieDetailsPage = () => {
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Popularity:</span>
+                    <span className="text-gray-400">Popularity:</span>
                   <span className="text-orange-500 font-bold">{movie.popularity ? movie.popularity.toFixed(1) : 'N/A'}</span>
-                </div>
+                  </div>
                 <div className="flex justify-between">
                   <span className="text-gray-400">Votes:</span>
                   <span className="text-white">{movie.voteCount ? movie.voteCount.toLocaleString() : 'N/A'}</span>
-                </div>
+                  </div>
               </div>
             </div>
           </div>

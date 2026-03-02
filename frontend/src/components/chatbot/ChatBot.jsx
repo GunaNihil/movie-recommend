@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { MessageCircle, X, Send, Bot, User, Sparkles } from 'lucide-react'
+import { MessageCircle, X, Send, Bot, User, Sparkles, ExternalLink } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import geminiService from '../../services/geminiService'
 import movieService from '../../services/movieService'
 
 const ChatBot = ({ isOpen, onClose }) => {
+  const navigate = useNavigate()
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -19,6 +21,14 @@ const ChatBot = ({ isOpen, onClose }) => {
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleMovieClick = (movie) => {
+    const movieId = movie.id || movie.tmdbId
+    if (movieId) {
+      navigate(`/movie/${movieId}`)
+      onClose() // Close the chat when navigating to movie details
+    }
   }
 
   useEffect(() => {
@@ -203,18 +213,25 @@ const ChatBot = ({ isOpen, onClose }) => {
           </h4>
           <div className="space-y-2 max-h-32 overflow-y-auto">
             {recommendedMovies.map((movie, index) => (
-              <div key={index} className="flex items-center gap-2 p-2 bg-white rounded border">
+              <div 
+                key={index} 
+                onClick={() => handleMovieClick(movie)}
+                className="flex items-center gap-2 p-2 bg-white rounded border hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition-all duration-200 group"
+              >
                 <img 
                   src={movie.poster || movie.posterPath || 'https://via.placeholder.com/40x60/374151/9ca3af?text=No+Poster'} 
                   alt={movie.title}
                   className="w-8 h-12 object-cover rounded"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-gray-900 truncate">{movie.title}</p>
+                  <p className="text-xs font-medium text-gray-900 truncate group-hover:text-blue-700">{movie.title}</p>
                   <p className="text-xs text-gray-500">{movie.year || 'N/A'}</p>
                 </div>
-                <div className="text-xs text-yellow-600 font-semibold">
-                  ⭐ {movie.rating || movie.voteAverage || 'N/A'}
+                <div className="flex items-center gap-1">
+                  <div className="text-xs text-yellow-600 font-semibold">
+                    ⭐ {movie.rating || movie.voteAverage || 'N/A'}
+                  </div>
+                  <ExternalLink size={12} className="text-gray-400 group-hover:text-blue-500" />
                 </div>
               </div>
             ))}

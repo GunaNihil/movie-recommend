@@ -74,19 +74,19 @@ const AIRecommendationPage = () => {
           <div className="flex items-center justify-center mb-6">
             <Sparkles className="w-12 h-12 text-yellow-400 mr-4" />
             <h1 className="text-5xl font-bold">AI Movie Recommendations</h1>
-          </div>
+            </div>
           <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
             Powered by Gemini AI, our intelligent assistant can recommend movies based on stories, songs, moods, or any description you provide.
           </p>
-          <button
+              <button
             onClick={() => setIsChatOpen(true)}
             className="bg-white text-purple-600 px-8 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition-colors flex items-center gap-2 mx-auto"
           >
             <MessageCircle className="w-6 h-6" />
             Start AI Chat
-          </button>
-        </div>
-      </div>
+              </button>
+            </div>
+          </div>
 
       {/* Features Section */}
       <div className="py-16 bg-gray-800">

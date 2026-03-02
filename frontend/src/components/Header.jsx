@@ -57,7 +57,7 @@ const Header = () => {
                 >
                   <span className="text-lg">{item.icon}</span>
                   <span>{item.label}</span>
-                </Link>
+            </Link>
               ))}
             </nav>
 
@@ -126,9 +126,9 @@ const Header = () => {
                   >
                     <span className="text-lg">{item.icon}</span>
                     <span>{item.label}</span>
-                  </Link>
+            </Link>
                 ))}
-              </nav>
+          </nav>
 
               <div className="px-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                 {isAuthenticated ? (
@@ -150,7 +150,7 @@ const Header = () => {
                   </Button>
                 )}
               </div>
-            </div>
+        </div>
           </div>
         )}
       </div>
