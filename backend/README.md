@@ -75,7 +75,7 @@ A comprehensive backend API for a movie recommendation system built with Node.js
    
    Update the `.env` file with your configuration:
    ```env
-   PORT=3001
+   PORT=3003
    NODE_ENV=development
    MONGODB_URI=mongodb://localhost:27017/movie-recommendation
    JWT_SECRET=your-super-secret-jwt-key
@@ -121,7 +121,7 @@ A comprehensive backend API for a movie recommendation system built with Node.js
 
 ### Register a new user
 ```bash
-curl -X POST http://localhost:3001/api/auth/register \
+curl -X POST http://localhost:3003/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "name": "John Doe",
@@ -132,7 +132,7 @@ curl -X POST http://localhost:3001/api/auth/register \
 
 ### Login
 ```bash
-curl -X POST http://localhost:3001/api/auth/login \
+curl -X POST http://localhost:3003/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "john@example.com",
@@ -142,12 +142,12 @@ curl -X POST http://localhost:3001/api/auth/login \
 
 ### Get movies with filters
 ```bash
-curl "http://localhost:3001/api/movies?genres=Action,Drama&minRating=7&page=1&limit=10"
+curl "http://localhost:3003/api/movies?genres=Action,Drama&minRating=7&page=1&limit=10"
 ```
 
 ### Add movie to watchlist
 ```bash
-curl -X POST http://localhost:3001/api/watchlist/64a1b2c3d4e5f6789012345 \
+curl -X POST http://localhost:3003/api/watchlist/64a1b2c3d4e5f6789012345 \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 

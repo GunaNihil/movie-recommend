@@ -4,6 +4,7 @@ import movieService from '../services/movieService'
 import { useMovies } from '../context/MovieContext'
 import MovieCard from '../components/movie/MovieCard'
 import { formatRating, formatDuration, formatCurrency } from '../utils/helpers'
+import toast from 'react-hot-toast'
 
 const LoadingSpinner = () => (
   <div className="min-h-screen bg-slate-900 flex items-center justify-center">
@@ -107,6 +108,22 @@ const RatingsSection = ({ movie }) => (
   </div>
 )
 
+// Gradient colors for actor cards
+const AVATAR_GRADIENTS = [
+  'from-blue-500 to-purple-600',
+  'from-pink-500 to-rose-600',
+  'from-emerald-500 to-teal-600',
+  'from-amber-500 to-orange-600',
+  'from-indigo-500 to-blue-600',
+  'from-purple-500 to-pink-600',
+  'from-cyan-500 to-blue-600',
+  'from-red-500 to-pink-600',
+  'from-green-500 to-emerald-600',
+  'from-yellow-500 to-amber-600',
+  'from-violet-500 to-purple-600',
+  'from-fuchsia-500 to-pink-600',
+]
+
 // Cast & Crew Section
 const CastCrewSection = ({ movie }) => (
   <div className="bg-gray-800 rounded-lg p-6 mb-6">
@@ -120,7 +137,17 @@ const CastCrewSection = ({ movie }) => (
           <span className="mr-2">🎥</span>
           Director
         </h3>
-        <p className="text-white text-lg">{movie.director || 'N/A'}</p>
+        {movie.director ? (
+          <div className="flex items-center gap-3">
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(movie.director)}&background=3b82f6&color=fff&size=48&bold=true&rounded=true`}
+              alt={movie.director}
+              className="w-12 h-12 rounded-full"
+              onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=D&background=3b82f6&color=fff&size=48&bold=true&rounded=true` }}
+            />
+            <p className="text-white text-lg font-medium">{movie.director}</p>
+          </div>
+        ) : <p className="text-gray-400">N/A</p>}
       </div>
       <div>
         <h3 className="text-lg font-semibold text-blue-400 mb-3 flex items-center">
@@ -130,42 +157,49 @@ const CastCrewSection = ({ movie }) => (
         <p className="text-white">{movie.writers && movie.writers.length > 0 ? movie.writers.join(', ') : 'N/A'}</p>
       </div>
     </div>
-    
+
     {movie.cast && movie.cast.length > 0 && (
       <div className="mt-6">
-        <h3 className="text-lg font-semibold text-blue-400 mb-3 flex items-center">
+        <h3 className="text-lg font-semibold text-blue-400 mb-4 flex items-center">
           <span className="mr-2">👨‍🎤</span>
           Main Cast
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-          {movie.cast.slice(0, 12).map((actor, index) => (
-            <div key={index} className="bg-gray-700 rounded-lg p-3 text-center hover:bg-gray-600 transition-colors">
-              <div className="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden bg-gray-600 flex items-center justify-center">
-                {actor.profile_path ? (
-                  <img 
-                    src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
-                    alt={actor.name || actor}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.target.style.display = 'none'
-                      e.target.nextSibling.style.display = 'flex'
-                    }}
-                  />
-                ) : null}
-                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs" style={{display: actor.profile_path ? 'none' : 'flex'}}>
-                  👤
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {movie.cast.slice(0, 12).map((actor, index) => {
+            const name = actor.name || actor
+            const gradient = AVATAR_GRADIENTS[index % AVATAR_GRADIENTS.length]
+            const avatarUrl = actor.profile_path
+              ? `https://image.tmdb.org/t/p/w185${actor.profile_path}`
+              : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=128&bold=true&rounded=false`
+            return (
+              <div
+                key={index}
+                className="flex flex-col items-center group cursor-default"
+              >
+                {/* Avatar with gradient ring */}
+                <div className={`p-0.5 rounded-full bg-gradient-to-br ${gradient} mb-2 shadow-lg transform group-hover:scale-110 transition-transform duration-200`}>
+                  <div className="rounded-full overflow-hidden w-16 h-16 border-2 border-gray-800">
+                    <img
+                      src={avatarUrl}
+                      alt={name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=128&bold=true`
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-              <p className="text-white font-medium text-sm truncate" title={actor.name || actor}>
-                {actor.name || actor}
-              </p>
-              {actor.character && (
-                <p className="text-gray-400 text-xs truncate" title={actor.character}>
-                  as {actor.character}
+                <p className="text-white font-medium text-sm text-center truncate w-full px-1" title={name}>
+                  {name}
                 </p>
-              )}
-            </div>
-          ))}
+                {actor.character && (
+                  <p className="text-gray-400 text-xs text-center truncate w-full px-1" title={actor.character}>
+                    {actor.character}
+                  </p>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     )}
@@ -294,12 +328,12 @@ const KeywordsSection = ({ movie }) => (
 )
 
 // Movie Details Hero Section
-const MovieDetailsHero = ({ movie, isInWatchlist, onAddToWatchlist, onRemoveFromWatchlist }) => (
+const MovieDetailsHero = ({ movie, isInWatchlist, onAddToWatchlist, onRemoveFromWatchlist, onWatchTrailer }) => (
   <div className="relative h-96 md:h-[500px] overflow-hidden">
     <div
       className="absolute inset-0 bg-cover bg-center bg-no-repeat"
       style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9)), url(${movie.backdropPath || movie.backdrop})`
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9)), url(${movie.backdropPath || movie.backdrop || movie.posterPath || movie.poster})`
       }}
     ></div>
     <div className="relative z-10 h-full flex items-end">
@@ -310,6 +344,7 @@ const MovieDetailsHero = ({ movie, isInWatchlist, onAddToWatchlist, onRemoveFrom
               src={movie.posterPath || movie.poster || movie.posterUrl} 
               alt={movie.title} 
               className="w-48 md:w-64 h-72 md:h-96 object-cover rounded-lg shadow-2xl" 
+              onError={(e) => { e.target.src = 'https://via.placeholder.com/300x450/1f2937/6b7280?text=No+Poster' }}
             />
           </div>
           <div className="flex-1">
@@ -325,25 +360,37 @@ const MovieDetailsHero = ({ movie, isInWatchlist, onAddToWatchlist, onRemoveFrom
                 {movie.releaseDate ? new Date(movie.releaseDate).getFullYear() : 'N/A'}
               </span>
               <span className="text-gray-300">
-                {movie.runtime ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m` : 'N/A'}
+                {movie.runtime ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m` : movie.duration || 'N/A'}
               </span>
               <span className="text-gray-300">
-                {Array.isArray(movie.genres) ? movie.genres.join(', ') : 'N/A'}
+                {Array.isArray(movie.genres) ? movie.genres.join(', ') : movie.genre || 'N/A'}
               </span>
             </div>
             <div className="flex flex-wrap gap-4">
               <button 
                 onClick={isInWatchlist ? onRemoveFromWatchlist : onAddToWatchlist} 
-                className={`px-6 py-3 rounded-lg font-semibold transition-colors ${
+                className={`px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 ${
                   isInWatchlist 
                     ? 'bg-red-600 hover:bg-red-700 text-white' 
                     : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >
-                {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                {isInWatchlist ? '❤️ Remove from Watchlist' : '🤍 Add to Watchlist'}
               </button>
-              <button className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
-                Watch Trailer
+              <button 
+                onClick={onWatchTrailer}
+                className="bg-yellow-500 hover:bg-yellow-400 text-black px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 flex items-center gap-2"
+              >
+                ▶ Watch Trailer
+              </button>
+              <button 
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href)
+                  toast.success('Link copied to clipboard!')
+                }}
+                className="bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105 flex items-center gap-2"
+              >
+                🔗 Share
               </button>
             </div>
           </div>
@@ -421,6 +468,11 @@ const MovieDetailsPage = () => {
     }
   }, [id])
 
+  const handleWatchTrailer = () => {
+    const query = encodeURIComponent(`${movie.title} ${movie.year || ''} official trailer`)
+    window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank', 'noopener,noreferrer')
+  }
+
   const handleAddToWatchlist = () => {
     addToWatchlist(movie)
   }
@@ -446,6 +498,7 @@ const MovieDetailsPage = () => {
         isInWatchlist={isInWatchlist}
         onAddToWatchlist={handleAddToWatchlist}
         onRemoveFromWatchlist={handleRemoveFromWatchlist}
+        onWatchTrailer={handleWatchTrailer}
       />
 
       {/* Movie Details Sections */}

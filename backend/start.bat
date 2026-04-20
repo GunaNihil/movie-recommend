@@ -27,9 +27,9 @@ if not exist "node_modules" (
 
 REM Start the server
 echo Starting the server...
-echo Server will be available at: http://localhost:3001
-echo API endpoints: http://localhost:3001/api
-echo Health check: http://localhost:3001/health
+echo Server will be available at: http://localhost:3003
+echo API endpoints: http://localhost:3003/api
+echo Health check: http://localhost:3003/health
 echo.
 echo Press Ctrl+C to stop the server
 echo.

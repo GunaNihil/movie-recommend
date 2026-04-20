@@ -55,9 +55,6 @@ function App() {
         }}
       />
 
-      {/* Animated Title (appears on home pages) */}
-      <h1 className="title">Welcome to Movie App</h1>
-
       {/* Routes Configuration */}
       <Routes>
         {/* Auth Routes (No Layout) */}

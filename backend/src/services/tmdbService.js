@@ -3,11 +3,11 @@ const axios = require('axios')
 class TMDBService {
   constructor() {
     this.baseURL = 'https://api.themoviedb.org/3'
-    this.apiKey = 'ecfa837bb91bbbca17970e60da354c6b'
+    this.apiKey = process.env.TMDB_API_KEY || ''
     this.imageBaseURL = 'https://image.tmdb.org/t/p'
     
     if (!this.apiKey) {
-      console.warn('TMDB API key not found. Some features may not work.')
+      console.warn('⚠️  TMDB_API_KEY not set in backend .env! Movie data will use fallback.')
     }
   }
 
@@ -47,14 +47,8 @@ class TMDBService {
       const response = await api.get('/movie/popular', {
         params: { page }
       })
-      // Fetch full details for each movie to get genres, cast, etc.
-      const detailedMovies = await Promise.all(
-        response.data.results.map(movie => this.getMovieDetails(movie.id))
-      )
-      response.data.results = detailedMovies
-      // We are now returning full movie objects, so we can just format them
-      // without the full response wrapper.
-      return this.formatMoviesResponse(response.data, true)
+      // Return basic formatting for list view (FAST)
+      return this.formatMoviesResponse(response.data, false)
     } catch (error) {
       console.error('Error fetching popular movies:', error.message)
       // Return fallback data when TMDB is not available
@@ -118,12 +112,8 @@ class TMDBService {
           include_adult: true // Include adult movies in search
         }
       })
-      // Fetch full details for each movie to get genres, cast, etc.
-      const detailedMovies = await Promise.all(
-        response.data.results.map(movie => this.getMovieDetails(movie.id))
-      )
-      response.data.results = detailedMovies
-      return this.formatMoviesResponse(response.data, true)
+      // Return basic formatting for search result list (FAST)
+      return this.formatMoviesResponse(response.data, false)
     } catch (error) {
       console.error('Error searching movies:', error.message)
       // Return fallback data when TMDB is not available
@@ -276,6 +266,11 @@ class TMDBService {
 
   // Format single movie
   formatMovie(movie) {
+    // Basic mapping from ID to Name for list views
+    const genreNames = (movie.genre_ids || [])
+      .map(id => this.getGenreNameFromId(id))
+      .filter(Boolean)
+
     return {
       tmdbId: movie.id,
       title: movie.title,
@@ -289,8 +284,22 @@ class TMDBService {
       voteCount: movie.vote_count,
       posterPath: movie.poster_path ? `${this.imageBaseURL}/w500${movie.poster_path}` : null,
       posterUrl: movie.poster_path ? `${this.imageBaseURL}/w500${movie.poster_path}` : null, // Add posterUrl
-      genreIds: movie.genre_ids || []
+      genreIds: movie.genre_ids || [],
+      genres: genreNames,
+      genre: genreNames.join(', ')
     }
+  }
+
+  // Map genre IDs to names
+  getGenreNameFromId(id) {
+    const idMap = {
+      28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy',
+      80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family',
+      14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music',
+      9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi',
+      10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western'
+    }
+    return idMap[id]
   }
 
   // Format detailed movie

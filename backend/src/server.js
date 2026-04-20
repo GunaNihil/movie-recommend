@@ -85,11 +85,11 @@ const connectDB = async () => {
 }
 
 // Start server
-const PORT = process.env.PORT || 3003
+const PORT = process.env.PORT || 3001
 
 const startServer = async () => {
   await connectDB()
-  
+
   app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`)
     console.log(`📱 Environment: ${process.env.NODE_ENV}`)

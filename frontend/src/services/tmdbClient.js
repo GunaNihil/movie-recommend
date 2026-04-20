@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || 'ecfa837bb91bbbca17970e60da354c6b'
+const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY || ''
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3'
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p'
 
